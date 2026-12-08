@@ -41,7 +41,7 @@ claude --plugin-dir .
 
 Run `/reload-plugins` after editing a component.
 
-> **Testing tip:** when you load the plugin with `--plugin-dir`, Claude treats every file inside that folder as plugin code and won't let agents edit it. The repo includes `course-api/` for convenience, so for the `test-writer` step run Claude from a copy of the API that lives outside the plugin folder, or use the installed plugin.
+> **Testing tip:** when you load the plugin with `--plugin-dir`, Claude Code treats every file in that folder as plugin code and asks before agents edit it, including `course-api/tests/`. For the `test-writer` step, run in the default permission mode (not auto mode, not `claude -p`) and approve the writes, or test against the installed plugin or a copy of the API outside the plugin folder, where no approval is needed.
 
 ## Layout
 

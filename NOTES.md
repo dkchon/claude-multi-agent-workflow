@@ -16,6 +16,14 @@ The `reviewer` gets only `Read, Grep, Glob` and the `sonnet` model. It judges co
 ## One orchestration decision: parallel versus sequential
 Step 1 runs the reviewer, `npm run lint` and `npm test` in parallel because none needs another's output: they only read the code, and the slow part (the reviewer reading files) overlaps with the two npm commands. Step 2 (`test-writer`) runs after step 1 because it needs the reviewer's list of test gaps and the baseline test result, and it writes to `tests/`, so it must not run while the others read the same files. Step 3 (verify) runs after step 2 because it only means something once the new tests exist. I checked the order in the session transcript: the first API message contained the reviewer and both npm calls together, the second the `test-writer` alone, and the third the two verifying npm calls together.
 
-## Things I found while testing
-- With `--plugin-dir .`, Claude treats the whole repo as the plugin folder and refuses edits inside it ("sensitive file"), including `course-api/tests/`. Because of that, `test-writer` was blocked when run against the nested `course-api/`. It works when the project is outside the plugin folder (a copy of `course-api/`, or the installed plugin). This is a Claude Code protection, not a bug in the agent, and the README says so.
-- `course-api/` is not changed in this PR. The tests the workflow added were written to a throwaway copy.
+## Local test: `claude --plugin-dir .` against `course-api/`
+I loaded the plugin from the repo root with `claude --plugin-dir .` and ran `/quality-kit:quality-check course-api` against the real `course-api/` in this repo, in an interactive session. Result:
+
+| | Tests | Pass | Fail | Lint |
+|---|---|---|---|---|
+| Before | 5 | 5 | 0 | clean |
+| After | 28 | 15 | 13 | clean |
+
+The reviewer reported five findings in the API, and the 13 failing new tests map to them: weak `PUT` validation (null, empty or non-string fields), weak `POST` validation (whitespace-only or non-string values), no JSON error for malformed JSON on `POST` and `PUT`, an HTML 404 for unknown routes, and a non-numeric id returning 404 where a test expects 400. I did not change any route to make them pass, because the workflow only finds problems and a person decides what the right behaviour is. The 13 failing tests are therefore not committed in this PR, so `course-api/` stays exactly as provided.
+
+**One thing to know when you run it:** with `--plugin-dir .`, Claude Code treats the whole repo as the plugin folder and asks before editing any file in it ("sensitive file"), and that includes `course-api/tests/`. So `test-writer` can only add tests if you are asked and you approve. In a session in auto mode, or in `claude -p`, nobody can approve, the writes are refused and the agent stops and reports instead of working around the check; that is what happened in my first attempts. Switch to the default permission mode (Shift+Tab), then approve the writes to `course-api/tests/`. When the project is outside the plugin folder (the installed plugin, or a copy of `course-api/`), no prompt appears and the workflow runs without approvals: a run of the installed plugin in a clean project went from 5 tests to 19 (15 passing, 4 failing).
