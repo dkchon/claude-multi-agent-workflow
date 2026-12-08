@@ -1,0 +1,5 @@
+{
+  "name": "quality-kit",
+  "version": "0.1.0",
+  "description": "Code-quality workflow for Express APIs: a read-only reviewer, a test-writing agent, a one-command workflow, a conventions skill and a lint-on-edit hook."
+}

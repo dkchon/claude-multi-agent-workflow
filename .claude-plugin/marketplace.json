@@ -1,0 +1,13 @@
+{
+  "name": "quality-kit-marketplace",
+  "owner": {
+    "name": "quality-kit maintainers"
+  },
+  "plugins": [
+    {
+      "name": "quality-kit",
+      "source": "./",
+      "description": "Review, lint and test an Express API in one command, with a read-only reviewer and a test-writing agent."
+    }
+  ]
+}
