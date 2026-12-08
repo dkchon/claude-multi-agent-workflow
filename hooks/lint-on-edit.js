@@ -39,15 +39,27 @@ process.stdin.on('end', () => {
   if (!eslint) process.exit(0);
 
   const rel = path.relative(dir, abs);
-  const result = spawnSync(process.execPath, [eslint, '--fix', '--no-warn-ignored', rel], {
+  // Only use options that every ESLint version understands (no --no-warn-ignored,
+  // which older versions reject). An ignored file only produces a warning, and a
+  // warning does not change the exit code.
+  const result = spawnSync(process.execPath, [eslint, '--fix', rel], {
     cwd: dir,
     encoding: 'utf8',
   });
 
   if (result.error) process.exit(0);
-  if (result.status !== 0) {
+
+  // ESLint exit codes: 0 = clean, 1 = lint errors remain, 2 = ESLint itself failed
+  // (bad option, missing or broken config, crash). Only block the edit for real lint
+  // errors. A tooling failure is not a problem with the code Claude just wrote, so
+  // report it without blocking.
+  if (result.status === 1) {
     console.error(`ESLint found problems in ${rel} after --fix:\n${result.stdout}${result.stderr}`);
-    process.exit(2);
+    process.exit(2); // exit 2 = feed the errors back to Claude
+  }
+  if (result.status !== 0) {
+    console.log(`quality-kit: skipped lint on ${rel}, ESLint could not run (exit ${result.status}): ${String(result.stderr).trim().split('\n')[0]}`);
+    process.exit(0);
   }
   console.log(`quality-kit: ESLint --fix clean on ${rel}`);
   process.exit(0);

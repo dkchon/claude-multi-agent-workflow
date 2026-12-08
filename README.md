@@ -10,7 +10,7 @@ A Claude Code plugin that reviews, lints and tests an Express API with one comma
 | Subagent | `quality-kit:reviewer` | Read-only (`Read`, `Grep`, `Glob`; model `sonnet`). Reviews routes, store and tests against the project's conventions and returns findings plus a list of test gaps. |
 | Subagent | `quality-kit:test-writer` | Can edit (`Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash`; model `haiku`). Adds the missing tests to `tests/`, runs them and reports. It never changes route code. |
 | Skill | `quality-kit:api-conventions` | The route, store, error-format (`{ "error": "message" }`, 400/404) and supertest conventions. Claude loads it on its own when you add or change an endpoint or a test. |
-| Hook | `PostToolUse` on `Edit\|Write\|MultiEdit` | Runs `eslint --fix` on each `.js` file Claude edits, using the nearest ESLint install. If errors remain it blocks with the output, so Claude fixes them. Nothing happens if there is no ESLint. |
+| Hook | `PostToolUse` on `Edit\|Write\|MultiEdit` | Runs `eslint --fix` on each `.js` file Claude edits, using the nearest ESLint install. It blocks only when real lint errors remain, so Claude fixes them. If ESLint is missing or can't run (old version, no config), it skips with a note and never blocks the edit. |
 
 ## The workflow
 
